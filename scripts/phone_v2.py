@@ -10,7 +10,7 @@ data/sms_code.txt ka intezaar karta hai (--wait-new).
 
 Usage:
     xvfb-run -a .venv/bin/python scripts/phone_confirm.py \
-        --phone "+19845046725" --code 078948 --proxy-index 0
+        --phone "+1XXXXXXXXXX" --code 000000 --proxy-index 0
 """
 from __future__ import annotations
 

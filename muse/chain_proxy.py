@@ -10,7 +10,7 @@ Chromium ko bas local proxy dikhta hai; asli IP residential proxy ka hota hai.
 
 Usage:
     from muse.chain_proxy import start
-    url, stop = await start("http://user:pass@gw.proxyrise.com:443")
+    url, stop = await start("http://user:pass@proxy-provider.example.com:443")
     ... browser proxy = url ...
     await stop()
 """
