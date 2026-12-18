@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  python:
+    name: Python syntax + import check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -U pip
+          pip install -r requirements.txt
+
+      - name: Byte-compile everything
+        run: python -m compileall -q app muse scripts
+
+      - name: Import app modules
+        env:
+          APP_DATA_DIR: ${{ runner.temp }}/data
+          NO_WIZARD: "1"
+        run: |
+          mkdir -p "$APP_DATA_DIR"
+          python - <<'PY'
+          import app.db, app.settings, app.runner, app.engine, app.panel, app.bot
+          print("all app modules import OK")
+          PY
+
+      - name: Config sanity check
+        run: python -c "import yaml;d=yaml.safe_load(open('config.yaml'));print('config.yaml keys:',len(d))"
+
+  docker:
+    name: Docker image build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: muse-deploy:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test container
+        run: |
+          docker run -d --name ci-test \
+            -e NO_WIZARD=1 -e APP_DATA_DIR=/data -p 8000:8000 \
+            muse-deploy:ci
+          for i in $(seq 1 40); do
+            if curl -fsS http://localhost:8000/healthz; then echo; echo "healthy"; exit 0; fi
+            sleep 3
+          done
+          echo "health check failed — container logs:"
+          docker logs ci-test
+          exit 1

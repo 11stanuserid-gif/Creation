@@ -1,0 +1,168 @@
+# ============================================================
+#  muse-advanced / config.yaml
+#  Sab kuch yahan se tune hota hai. Code chhedne ki zaroorat nahi.
+# ============================================================
+
+target:
+  url: "https://muse.ai/"
+  # muse.ai pe alag signup page NAHI hai — homepage pe hi modal khulta hai.
+  # Email dalke "Continue" → OTP screen → code → "Next".
+  success_url_contains: ["/chat", "/home", "/library", "/app"]
+  success_text_contains: ["new chat", "sign out", "log out", "upgrade"]
+
+run:
+  total: 10                # kitne accounts banana hai
+  max_parallel: 1          # 1 hi rakho (parallel = fingerprint correlation)
+  stagger_min: 60          # do accounts ke beech min gap (seconds)
+  stagger_max: 120         # max gap
+  retry_per_account: 2
+  retry_backoff: 30        # seconds * attempt
+  stop_on_consecutive_fail: 3
+  # confirm-otp pe 429 aaye to: kitne tries + kitna cooldown
+  confirm_attempts: 4
+  cooldown_on_429: 180
+  dry_run: false           # true = sirf DOM/selector probe, koi submit nahi
+
+browser:
+  mode: "cdp"              # cdp | local
+  headless: false          # Cloudflare headless ko pakadta hai -- false rakho
+  slow_mo: 0
+  viewport:
+    width: 1440
+    height: 900
+  locale: "en-US"
+  timezone: "Asia/Kolkata"
+  # khaali chhodo -> random real UA uthayega
+  user_agent: ""
+  stealth: true
+  extra_args:
+    - "--disable-blink-features=AutomationControlled"
+    - "--disable-features=IsolateOrigins,site-per-process"
+    - "--no-first-run"
+    - "--no-default-browser-check"
+  # CDP connect fail ho to local pe gir jaye?
+  fallback_local: true
+
+human:
+  type_min_delay: 45       # ms per keystroke
+  type_max_delay: 160
+  mouse_steps_min: 12
+  mouse_steps_max: 38
+  think_min: 800           # field ke beech sochne ka pause (ms)
+  think_max: 2600
+  scroll_probability: 0.35
+  pre_submit_pause: [1500, 4000]
+
+captcha:
+  provider: "coinivo"      # coinivo | 2captcha | capsolver | anticaptcha | yescaptcha
+  base_url: "https://arkose.coinivo.bond"
+  enabled: true
+  max_wait: 240            # live solve 60-90s le sakta hai; pool hit ~1s
+  poll_interval: 3
+  # "residential" | "urnetwork" | "" (default route)
+  proxy_route: ""
+  # provider specific
+  soft_id: 1
+
+proxy:
+  # per-account sticky session (1 account = 1 IP)
+  sticky: true
+  # health check target
+  check_url: "https://api.ipify.org?format=json"
+  check_timeout: 20
+  max_bad: 3               # itni baar fail ho to pool se hata do
+
+email:
+  # imap      -> apna catch-all domain (best, Meta trusted)
+  # tempmail  -> mail.tm (1 domain: euploading.com)
+  # guerrilla -> domain rotation (8 domains, koi auth nahi) <- default
+  provider: "guerrilla"
+  rotate_domains: true
+  # in domains pe API kaam karta hai (address @guerrillamailblock.com banta hai)
+  guerrilla_domains:
+    - "grr.la"
+    - "guerrillamail.com"
+    - "pokemail.net"
+    - "spam4.me"
+  imap_host: "imap.gmail.com"
+  # OTP mail dhoondhne ke liye
+  subject_hints: ["verify", "confirm", "muse", "code", "activation"]
+  otp_regex: "\\b(\\d{4,8})\\b"
+  link_regex: "https://[^\\s\"'<>]*(?:verify|confirm|token|activate)[^\\s\"'<>]*"
+  wait_timeout: 300
+  poll_every: 5
+  # OTP mile to link pe jana hai ya code daalna hai
+  mode: "auto"             # auto | code | link
+
+password:
+  length: 16
+  # in chars se password generate hoga
+  alphabet: "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%"
+
+selectors:
+  # ---- LIVE-VERIFIED (2026-12-18, muse.ai ka asli DOM) ----
+  # Har field ke multiple fallbacks — jo pehle visible mile wahi use hoga.
+
+  email_input:
+    - "input[placeholder='Mobile number or email']"
+    - "input[autocomplete='username webauthn']"
+    - "input[autocomplete='username']"
+    - "input[name='email']"
+    - "input[type='email']"
+    - "input[type='text']"
+
+  # "Continue" button (email step)
+  submit_button:
+    - "button[type='submit']:has-text('Continue')"
+    - "button:has-text('Continue')"
+    - "button[type='submit']"
+
+  # OTP screen (LIVE: ek hi input jo 6 boxes ke upar overlay hai)
+  otp_input:
+    - "input[autocomplete='one-time-code']"
+    - "input[inputmode='numeric']"
+    - "input[name='code']"
+    - "input[type='text']"
+
+  otp_submit:
+    - "button[type='submit']:has-text('Confirm')"
+    - "button:has-text('Confirm')"
+    - "button[type='submit']:has-text('Next')"
+    - "button:has-text('Next')"
+    - "button[type='submit']:has-text('Verify')"
+    - "button[type='submit']"
+
+  resend_button:
+    - "button:has-text('Resend code')"
+    - "button:has-text('Resend')"
+
+  # "Remember this device"
+  remember_checkbox:
+    - "input[type='checkbox'][name*='remember' i]"
+    - "input[type='checkbox']"
+
+  # login button (homepage pe modal kholne ke liye — usually zaroorat nahi padti,
+  # input pehle se visible hota hai)
+  signup_link:
+    - "button:has-text('Log in')"
+    - "a[href*='login']"
+
+  # optional fields — muse.ai pe nahi hain, rakhe hue hain generic ke liye
+  password_input: []
+  password_confirm: []
+  name_input: []
+  terms_checkbox: []
+
+  # error / toast
+  error_toast:
+    - "text=We couldn't complete that request"
+    - "[role='alert']"
+    - "[data-sonner-toast]"
+    - "[class*='error' i]"
+    - "[class*='toast' i]"
+
+logging:
+  level: "INFO"
+  dir: "logs"
+  screenshot_on_fail: true
+  keep_html_on_fail: true

@@ -1,0 +1,45 @@
+# ---- python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ---- runtime data (kabhi commit nahi)
+data/
+logs/
+screens/
+accounts/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.session
+*.log
+
+# ---- secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---- archives / builds
+*.zip
+*.tar.gz
+dist/
+build/
+
+# ---- editors / os
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# ---- tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/

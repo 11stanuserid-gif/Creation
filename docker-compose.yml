@@ -1,0 +1,27 @@
+services:
+  muse-deploy:
+    build: .
+    container_name: muse-deploy
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/data
+      - ./logs:/app/logs
+      - ./screens:/app/screens
+      - ./accounts:/app/accounts
+    environment:
+      - PORT=8000
+      - NO_WIZARD=1
+      - APP_DATA_DIR=/data
+      # optional: yahan bhi bot token de sakte ho, ya pehli baar panel me bharo
+      # - TG_BOT_TOKEN=
+      # - TG_ADMIN_IDS=
+      # - PUBLIC_URL=https://your-domain.com
+      # - PANEL_PASSWORD=
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s

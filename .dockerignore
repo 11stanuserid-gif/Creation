@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+.git/
+.venv/
+venv/
+data/
+logs/
+screens/
+accounts/
+*.zip
+.env
+.DS_Store
