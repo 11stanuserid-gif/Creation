@@ -20,7 +20,8 @@ COPY . .
 RUN mkdir -p /data /app/logs /app/screens /app/accounts
 
 EXPOSE 8000
-VOLUME ["/data"]
+# NOTE: Docker VOLUME declare mat karo — Railway volumes use karta hai,
+# aur Railway builder VOLUME instruction reject karta hai.
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=25s --retries=3 \
   CMD curl -fsS http://localhost:${PORT:-8000}/healthz || exit 1
