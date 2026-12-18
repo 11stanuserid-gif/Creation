@@ -47,7 +47,7 @@ FIELDS: dict[str, tuple[str, str, str, str, str]] = {
     "captcha_provider": ("coinivo", "captcha", "Provider", "text",
                          "coinivo | 2captcha | capsolver | anticaptcha | yescaptcha"),
     "captcha_base_url": ("", "captcha", "API base URL", "text",
-                         "e.g. https://arkose.coinivo.bond"),
+                         "Apna solver endpoint yahan daalo (https://...). Khaali = panel se jo save hoga wahi use hoga"),
     "captcha_api_key": ("", "captcha", "API key", "secret", ""),
 
     # ---- proxy

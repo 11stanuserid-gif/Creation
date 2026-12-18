@@ -24,7 +24,7 @@ run:
   dry_run: false           # true = sirf DOM/selector probe, koi submit nahi
 
 browser:
-  mode: "cdp"              # cdp | local
+  mode: "local"            # local | cdp — panel me CDP URL daalo to khud cdp ho jata hai
   headless: false          # Cloudflare headless ko pakadta hai -- false rakho
   slow_mo: 0
   viewport:
@@ -55,7 +55,9 @@ human:
 
 captcha:
   provider: "coinivo"      # coinivo | 2captcha | capsolver | anticaptcha | yescaptcha
-  base_url: "https://arkose.coinivo.bond"
+  # KHAALI chhodo — base URL admin panel se daalo (Captcha Solver section).
+  # Yahan koi default endpoint hardcode nahi hai.
+  base_url: ""
   enabled: true
   max_wait: 240            # live solve 60-90s le sakta hai; pool hit ~1s
   poll_interval: 3

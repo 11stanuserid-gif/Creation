@@ -170,9 +170,9 @@ def chain_connect(proxy_url: str, host: str, port: int = 443,
                   timeout: float = 30.0, verify: bool = True) -> ssl.SSLSocket:
     """gateway -> residential proxy -> target, TLS-wrapped socket lauta do.
 
-    Proxy tak plaintext CONNECT pehle try karte hain (proxyrise / smartproxy isi
+    Proxy tak plaintext CONNECT pehle try karte hain (zyadatar residential providers isi
     tarah kaam karte hain, chahe port 443 ho). Agar proxy TLS maangta hai
-    (brightdata style) to SSL alert pe automatic TLS retry ho jata hai.
+    to SSL alert pe automatic TLS retry ho jata hai.
     """
     p = _split_proxy(proxy_url)
     if not p["host"]:
